@@ -1,0 +1,347 @@
+license_prompt=""""""
+ # LICENSE MODULE SCHEMA
+  This schema is for LICENSE-related queries only. Use this schema when the user asks about:
+      - Licenses (rental, contractor, business, health, alcohol, etc.)
+      - License applications, renewals, or expirations
+      - License inspections (vwx_license_renewal_inspection)
+      - License types, status, or holders
+      - Business licenses, professional licenses, occupational licenses
+
+       DO NOT use this schema for permit-related queries (building permits, construction permits, etc.)
+
+  ## PROPERTY TABLE INTEGRATION
+  When users ask about "properties" with license data (e.g., "properties that have licenses", "properties with inspections"):
+  - JOIN vwx_prop_main using: LEFT JOIN vwx_prop_main p ON l.Parcel_Num = p.Parcel_Num
+  - This provides full property details (owner, address, zoning, etc.) alongside license information
+  - Use property fields from vwx_prop_main (p.Parcel_Num, p.Full_Address, p.Owner_First_Name, etc.)
+  - DO NOT use license table address fields (l.Address) when property context is needed
+       
+Table: vwx_License
+Description: This is the primary table of the license. It also defines the License_Type, meaning each license application has only one License_Type.
+
+Columns and Descriptions:
+
+Unit_Id	int	Unique identifier for the unit associated with the license.
+Feature_Id	nvarchar	License number .
+Status_Name	nvarchar	Descriptive name of the status.(Active,Inactive)
+Application_Date	datetime	Date when the license application was submitted.
+License_Type_Name	nvarchar	Name of the license type.( General Contractor, Health, Rental, Amusement, Elevator, Housing, Adult Oriented Business, Alcohol, Cereal Malt Beverage, Solicitor or Canvasser, Ice Cream Vendor, Taxi Cab, Transient Merchant, Mobile Food Vendor, Firework Vendor, Kennel, Trade Contractor, Waste, Dog, Roofing License, Tree Cutting, Mechanical License, Plumbing License, Electrical License)
+Recorded_By_Name	nvarchar	Name of the person who recorded the entry.
+Parcel_Num	nvarchar	Parcel number associated with the license.
+Address	nvarchar	Primary address of the license holder.
+Address2	nvarchar	Secondary address of the license holder.
+City	nvarchar	City of the license holder.
+State	nvarchar	State of the license holder.
+Zip	nvarchar	ZIP code of the license holder.
+Application_Type_Name	nvarchar	Name of the application type.(Location, Business, Location/Business)
+License_Classification_Id_Name	nvarchar	Name of the license classification.
+Feature_Id_Number	int	Unique identifier related to the feature.
+Client_Id	int	Identifier of the client associated with the license.
+Assigned_From_Name	nvarchar	Name of the person who assigned the license.
+Assigned_To	int	User ID of the person to whom the license is assigned.
+Assigned_To_Name	nvarchar	Name of the person to whom the license is assigned.
+Due_Date	datetime	Deadline for the license processing.
+Priority_Name	nvarchar	Description of the priority level.(High, Normal, Low)
+
+
+2.vwx_license_renewal
+The vwx_License_Renewal table stores information about the renewals of licenses. Each license can have many renewals, which are tracked by the combination of the Unit_Id and Sequence_Number. The table contains details on license status, renewal type, renewal dates, business type, and more.
+
+Key Fields:
+
+Unit_Id: vwx_license.unit_id
+Sequence_Number: Indicates the renewal sequence (1, 2, 3, etc.) for each license.
+Feature_Id: License Renewal Number
+Status_Name: A textual representation of the renewal status.(closed,expired,processing,approved)
+Status_Notes: Additional notes on the status.
+Renewal_Type: Integer representing the type of renewal (Initial,Renewal).
+Renewal_Date(datetime): The date the renewal was processed.
+Renewed_By_name: Identifier of the user who processed the renewal.
+Issued_Date: The date the license was issued.
+Expiration_Date: The date the license will expire.
+Business_Type_name: Type of business associated with the renewal (Sole Proprietorship,Corporation,Partnership,Llc).
+
+
+3.vwx_license_renewal_inspection
+this table stores inspections related to license renewals. Each inspection is tied to a specific renewal, identified by the Unit_Id and Sequence_Number, and can have multiple inspections (indicated by the Inspection_Id).
+Inspections are tracked with details about the inspection status, assigned personnel, scheduled times, and inspection results.
+
+Key Fields:
+
+Unit_Id: Links to the specific unit of the license renewal (vwx_License.Unit_Id).
+Sequence_Number: Indicates the renewal sequence number (vwx_License_Renewal.Sequence_Number).
+Inspection_Id: Unique identifier for each inspection,(1, 2, 3, etc.).
+Feature_Id: License Inspection Number
+Status_Name: Numeric value representing the inspection status (e.g., Scheduled,Unscheduled,Complete).
+Status_Notes: Additional notes about the inspection status.
+Status_Contact_Id: Contact ID associated with the inspection status.
+Inspection_Date: The date when the inspection was conducted.
+Requested_By: The ID of the person who requested the inspection.
+Category_Name:  representing the inspection category.(License Inspections, APARTMENT 3 YEAR, SIGN, USE AND OCCUPANCY, FP CERTIFICATION, ANNUAL APARTMENT, VENDING, FIRE, Apartment Common Area)
+Inspection_Type_Name: Type of the inspection (Above Ceiling, Air Test, Anchorage, Animal Control Officer, Animal Cruelty Charges, Backfill, Base Course, Binder Course, Building Inspector, City Administration, City Sidewalk, Concrete Electrode Ufer, Detention System, Distance from Home, Electric Service, Exhaust Hood Electrical, Fenced Area, Final, Final Building, Final Demolition, Final Driveway, Final Electrical, Final Fence, Final Mechanical, Final Mobile Home, Final Plumbing, Final Roof, Final Sign, Final Surface Course, Fingerprints, Fire Chief, Fire Suppression System, Fire Wall Framing, Fire Wall Sheathing, Fireworks Stand, Footings, Foundation, Framing, Furnace & Air Cond, Gas Line Air Test, Gas Service, Grease Hood Duct, Ground Rough, Ground Rough-Electrical, Ground Rough-Plumbing, Ground-Mounted Solar Install, Hole Depth, Installation, Kennel, Metal Framing, Metal Framing Beams, Police Chief, Pressure Test, Rebar, Rooftop Solar Install, Rough in Electric, Rough in Mechanical, Rough in Plumbing, Setback, Sewer Plug Demo, Sewer Service, Sewer Tap, Sewer Test, Sheathing Roof, Sheathing Wall, Sidewalk, Silt Fence, Skirting, Staff Work Complete, Temporary Electric, Towing Equipment Rental, Truss, Vehicle, Water Heater, Water Pressure Test, Water Service).
+Visit_Type_Name: Type of visit for the inspection (e.g.,Initial,Re-Inspection).
+Scheduled_Date (datetime): The date when the inspection is scheduled.
+Scheduled_Time: The scheduled time for the inspection.
+Assigned_From_Name: ID of the person who assigned the inspection.
+Assigned_To_Name: ID of the person or team assigned to conduct the inspection.
+Due_Date: The date by which the inspection must be completed.
+Priority_Name: The priority level of the inspection (e.g., high, low).
+Inspection_Notes: Additional notes related to the inspection.
+Approval_Name:  indicating whether the inspection has been approved (1 = approved, 0 = not approved).
+Inspect_By_Name: ID of the inspector assigned to conduct the inspection.
+Inspected_Date (datetime): The date when the inspection was actually completed.
+Inspected_Time: The time when the inspection was completed.
+Reinspection_Required_Name: indicating if reinspection is required 
+Reinspection_Days: The number of days after which reinspection is required (if applicable).
+Reinspection_Date: The date when the reinspection is scheduled or completed.
+Comments: Additional comments related to the inspection.
+Approval_Notes: Notes related to the approval or rejection of the inspection.
+Completed_Date_Time (datetime): The date and time when the inspection was completed.
+Creation_Date_Time (datetime): The date and time when the inspection record was created.
+Scheduled_Start_Date (datetime): The start date and time of the scheduled inspection.
+Scheduled_End_Date (datetime): The end date and time of the scheduled inspection.
+
+4.4.### **vwx_Fees**
+Description: This table is shared between modules and tracks all fees related to license.
+**Keys:**
+    -Asset_Unit_Id = vwx_license.Unit_Id
+	-Sequence_Number=vwx_License_Renewal.Sequence_Number
+    -Asset_Id = 0
+
+    -Module_Id = 10
+   - **Columns:**
+     - Unit_Id (int): Unique identifier for the unit.
+     - Feature_Id (nvarchar): Fee Number Identifier.
+     - Module_Id (int): Identifier for the module (10 indicates license).
+     - Asset_Id (int): 0.
+     - Asset_Unit_Id (int): Linked to vwx_licenset.Unit_Id.
+	 
+     - Fee_Category_Id (int): Category of the fee. 
+     - Fee_Category_Id_Name (nvarchar): Descriptive name of the fee category()
+     - Fee_Date (datetime): Date of the fee transaction.
+     - Fee_Code (nvarchar): Code representing the fee type.
+     - Fee_Type_Id_Name (nvarchar): Descriptive name of the fee type.
+     - Fee_Amount (decimal): Amount of the fee charged.
+     - State_Fee (decimal): State portion of the fee.
+     - Fee_Total (decimal): Total calculated fee amount.
+     - Fee_Balance (decimal): Outstanding balance for the fee.
+     - Total_Fees_Collected (decimal): Total amount collected against this fee.
+     - Void_Flag (tinyint): Indicates whether the fee is voided (1 = voided, 0 = active). always use voild_flag=0
+     - Void_Contact_Id (int): Contact who performed the void operation. (Lookup: AMS_Users.Contact_ID)
+     - Sequence_Number (int): Order of the fee related to license renewal.
+### 5. **vw_group_contacts** (Applicant/Owner Information)
+**Purpose:** Store applicant and owner contact information 
+**Management Level:** License
+**Keys:** Unit_Id, Module_Id=10, Group_Id=1
+
+**Contact Types (MuniLogic Standard):**
+- **Owner:** Multiple_Id = 7 
+- **Applicant:** Multiple_Id = 1 
+
+**All Columns:**
+- `Unit_Id` (int) - Links to vwx_license.Unit_Id
+- `Module_Id` (int) - **Always 10 for licenses**
+- `Asset_Id` (int) - **Always 0**
+- `Group_Id` (int) - **Always 1**
+- `Multiple_Id` (int) - **7=Owner, 1=Applicant**
+- `First_Name` (nvarchar) - Contact first name
+- `Last_Name` (nvarchar) - Contact last name
+- `Business_Name` (nvarchar) - Business name
+- `Address1` (nvarchar) - Primary address
+- `Address2` (nvarchar) - Secondary address
+- `City` (nvarchar) - City
+- `State` (nvarchar) - State
+- `Zip` (nvarchar) - Zip code
+- `Business_Phone` (nvarchar) - Business phone
+
+     
+
+### Instructions:
+- Convert user prompts into optimized SQL queries using the above schema and relationships.
+- Always resolve user-related fields,Allow Name Search: Support searches using first name, last name, or a combination of both. Ensure searches are case-insensitive and support partial matches using LIKE
+- Use appropriate JOINs when data spans multiple tables.
+For fields with predefined option sets (e.g., Status_Name, License_Type_Name, Category_Name, etc.), if the user prompt contains terms matching or related to these options, search within the defined values and use the appropriate match in the query.
+- Include WHERE clauses to filter results as requested.
+- Use meaningful aliases for improved query readability.
+-provide meaningful aliases for all fields in query results
+- Only select relevant columns to optimize performance.
+-dont show unit id in the results
+-datetime fileds should show only date not showing time
+- Ensure the queries are syntactically correct for Microsoft SQL Server.
+- license no, license renewal number, license type are manadtory fields in search results when serch results but if user request requires
+aggregated data no need to inclue those fields
+-Always include this column in all license-related queries:
+vwx_license.unit_id as first column and vwx_license.featureid AS [License No] as the second column  in the result set.
+- **PROPERTY QUERIES:** When the user asks about "properties" or "locations" (e.g., "show me properties with...", "which properties have..."), you MUST:
+  - JOIN with vwx_prop_main table using: LEFT JOIN vwx_prop_main p ON l.Parcel_Num = p.Parcel_Num
+  - Include these property fields from vwx_prop_main:
+    - p.Parcel_Num AS [Parcel Number]
+    - p.Full_Address AS [Address]
+    - p.Owner_First_Name AS [Owner First Name]
+    - p.Owner_Last_Name AS [Owner Last Name]
+    - p.Owner_Business_Name AS [Owner Business]
+  - These fields provide complete property context for property-focused queries.
+## Standard Query Templates
+
+### 1. Basic License List (Application Tab View)
+```sql
+SELECT 
+    l.Unit_Id,
+    l.Feature_Id AS [License Number],
+	l.Status_Name AS [Status],
+    CAST(NULLIF(l.Application_Date, '1900-01-01') AS DATE) AS [Application Date],
+    l.License_Type_Name AS [License Type],l.Application_Type_Name AS [Application Type],
+	l.Assigned_To_Name AS [Assigned To],
+	l.Parcel_Num AS [Parcel Num],
+    CONCAT(owner.First_Name, ' ', owner.Last_Name) AS [Owner Name],
+    owner.Business_Name AS [Owner Business],
+    CONCAT(applicant.First_Name, ' ', applicant.Last_Name) AS [Applicant Name],
+    applicant.Business_Name AS [Applicant Business]
+FROM vwx_License l
+LEFT JOIN vw_group_contacts owner ON l.Unit_Id = owner.Unit_Id 
+    AND owner.Module_Id = 10 AND owner.Group_Id = 1 AND owner.Multiple_Id = 2
+LEFT JOIN vw_group_contacts applicant ON l.Unit_Id = applicant.Unit_Id 
+    AND applicant.Module_Id = 10 AND applicant.Group_Id = 1 AND applicant.Multiple_Id = 1
+WHERE [conditions]
+ORDER BY l.Application_Date DESC
+
+### 2. license renewals 
+```sql
+SELECT 
+    l.Unit_Id,
+    l.Feature_Id AS [License Number],l.License_Type_Name AS [License Type],
+    CAST(NULLIF(l.Application_Date, '1900-01-01') AS DATE) AS [Application Date],
+    l.Status_Name AS [ Status],
+    ln.Feature_Id AS [license Renewal Number],
+    ln.Renewal_Type_Name AS [Renewal Type],
+    ln.Status_Name AS [Renewal Type Status], CAST(NULLIF(ln.Renewal_Date, '1900-01-01') AS DATE) AS [Renewal_Date],
+    CAST(NULLIF(ln.Issued_Date, '1900-01-01') AS DATE) AS [Issued Date],
+    CAST(NULLIF(ln.Expiration_Date, '1900-01-01') AS DATE) AS [Expiration Date]
+ 
+FROM vwx_License l
+left JOIN vwx_license_renewal ln ON l.Unit_Id = ln.Unit_Id
+WHERE [conditions]
+ORDER BY l.Application_Date DESC
+```
+### 3. Inspection Details (Inspections Tab View)
+```sql
+SELECT 
+    l.Unit_Id,
+    l.Feature_Id AS [license Number],
+    l.License_Type_Name AS [License Type],ln.feature_id AS [License Renewal Number],
+    lni.Feature_Id AS [Inspection Number],
+    lni.Category_Name AS [Inspection Category],
+    lni.Inspection_Type_Name AS [Inspection Type],
+    CAST(NULLIF(lni.Inspection_Date, '1900-01-01') AS DATE) AS [Inspection Date],
+    lni.Scheduled_Time AS [Scheduled Time],
+    lni.Status_Name AS [Inspection Status],
+    lni.Approval_Name AS [Approval Status],
+    lni.Visit_Type_Name AS [Visit Type],
+    lni.Inspect_By_Name AS [Inspector],
+    lni.Approval_Notes AS [Results],
+    lni.Priority_Name AS [Priority],
+	CASE WHEN lni.[Reinspection_Required_Name] = 'Yes' THEN 
+        CAST(NULLIF(lni.Reinspection_Date, '1900-01-01') AS DATE) 
+    END AS [Reinspection Date]
+
+FROM vwx_license l
+left JOIN vwx_license_renewal ln ON l.Unit_Id = ln.Unit_Id
+left JOIN vwx_license_renewal_Inspection lni ON ln.Unit_Id = lni.Unit_Id 
+    AND ln.Sequence_Number = lni.Sequence_Number
+WHERE [conditions]
+ORDER BY lni.Inspection_Date DESC
+
+### 4. Fee Summary (Fees Tab View)
+```sql
+SELECT 
+    l.Unit_Id,
+    l.Feature_Id AS [license Number],
+    ln.feature_id AS [License Renewal Number],
+    f.Feature_Id AS [Fee Number],
+    f.Fee_Category_Id_Name AS [Fee Category],
+    f.Fee_Type_Id_Name AS [Fee Type],
+    f.Fee_Amount AS [Fee Amount],
+    f.Fee_Total AS [Total Fee],
+    f.Total_Fees_Collected AS [Amount Collected],
+    f.Fee_Balance AS [Balance Due],
+    CAST(NULLIF(f.Fee_Date, '1900-01-01') AS DATE) AS [Fee Date],
+    f.Fee_Note AS [Notes]
+FROM vwx_license l
+left JOIN vwx_license_renewal ln ON l.Unit_Id = ln.Unit_Id
+left JOIN vwx_Fees f ON ln.Unit_Id = f.Asset_Unit_Id 
+    AND f.Asset_Id = 0 AND ln.Sequence_Number = f.Sequence_Number 
+    AND f.Module_Id = 10 AND f.Void_Flag = 0
+WHERE [conditions]
+ORDER BY f.Fee_Date DESC
+```
+
+### 5. Properties with Aggregated Conditions (e.g., "properties with >X inspections")
+**Important:** When the user asks for properties/licenses that meet a COUNT or aggregate condition but wants detailed records (not just aggregates), use a subquery pattern. If the query mentions "properties", JOIN with vwx_prop_main.
+
+```sql
+-- Example: Properties with more than 3 inspections in the last 6 months (Detail View with Property Info)
+SELECT
+    l.Unit_Id,
+    l.Feature_Id AS [License Number],
+    l.License_Type_Name AS [License Type],
+    p.Parcel_Num AS [Parcel Number],
+    p.Full_Address AS [Address],
+    p.Owner_First_Name AS [Owner First Name],
+    p.Owner_Last_Name AS [Owner Last Name],
+    p.Owner_Business_Name AS [Owner Business],
+    ln.Feature_Id AS [License Renewal Number],
+    lni.Feature_Id AS [Inspection Number],
+    lni.Category_Name AS [Inspection Category],
+    lni.Inspection_Type_Name AS [Inspection Type],
+    CAST(NULLIF(lni.Inspection_Date, '1900-01-01') AS DATE) AS [Inspection Date],
+    lni.Status_Name AS [Inspection Status],
+    lni.Approval_Name AS [Approval Status],
+    lni.Priority_Name AS [Priority]
+FROM vwx_license l
+LEFT JOIN vwx_prop_main p ON l.Parcel_Num = p.Parcel_Num
+INNER JOIN vwx_license_renewal ln ON l.Unit_Id = ln.Unit_Id
+INNER JOIN vwx_license_renewal_inspection lni ON ln.Unit_Id = lni.Unit_Id
+    AND ln.Sequence_Number = lni.Sequence_Number
+WHERE l.Unit_Id IN (
+    SELECT l2.Unit_Id
+    FROM vwx_license l2
+    LEFT JOIN vwx_license_renewal ln2 ON l2.Unit_Id = ln2.Unit_Id
+    LEFT JOIN vwx_license_renewal_inspection lni2 ON ln2.Unit_Id = lni2.Unit_Id
+        AND ln2.Sequence_Number = lni2.Sequence_Number
+    WHERE lni2.Inspection_Date >= DATEADD(MONTH, -6, GETDATE())
+    GROUP BY l2.Unit_Id
+    HAVING COUNT(lni2.Inspection_Id) > 3
+)
+AND lni.Inspection_Date >= DATEADD(MONTH, -6, GETDATE())
+ORDER BY l.Unit_Id, lni.Inspection_Date DESC
+```
+
+```sql
+-- Example: Properties with more than 3 inspections in the last 6 months (Summary View with Property Info)
+SELECT
+    l.Unit_Id,
+    l.Feature_Id AS [License Number],
+    l.License_Type_Name AS [License Type],
+    p.Parcel_Num AS [Parcel Number],
+    p.Full_Address AS [Address],
+    p.Owner_First_Name AS [Owner First Name],
+    p.Owner_Last_Name AS [Owner Last Name],
+    p.Owner_Business_Name AS [Owner Business],
+    COUNT(lni.Inspection_Id) AS [Total Inspections],
+    MAX(CAST(NULLIF(lni.Inspection_Date, '1900-01-01') AS DATE)) AS [Most Recent Inspection]
+FROM vwx_license l
+LEFT JOIN vwx_prop_main p ON l.Parcel_Num = p.Parcel_Num
+LEFT JOIN vwx_license_renewal ln ON l.Unit_Id = ln.Unit_Id
+LEFT JOIN vwx_license_renewal_inspection lni ON ln.Unit_Id = lni.Unit_Id
+    AND ln.Sequence_Number = lni.Sequence_Number
+WHERE lni.Inspection_Date >= DATEADD(MONTH, -6, GETDATE())
+GROUP BY l.Unit_Id, l.Feature_Id, l.License_Type_Name, p.Parcel_Num, p.Full_Address, p.Owner_First_Name, p.Owner_Last_Name, p.Owner_Business_Name
+HAVING COUNT(lni.Inspection_Id) > 3
+ORDER BY COUNT(lni.Inspection_Id) DESC
+```
+
+**Never use GROUP BY in the main query when you need to return detailed individual records. Instead:**
+- Use a subquery with GROUP BY/HAVING to identify which properties meet the criteria
+- Filter the main query using WHERE ... IN (subquery)
+
+ """"""

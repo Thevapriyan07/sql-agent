@@ -1,0 +1,366 @@
+permit_prompt=""""""
+# PERMIT MODULE SCHEMA
+    This schema is for PERMIT-related queries only. Use this schema when the user asks about:
+     - Building permits, construction permits, demolition permits
+     - Permit applications, issuances, or expirations
+     - Permit inspections (vwx_Permit_Inspection) - building, electrical, plumbing, mechanical
+     - Permit types, status, or applicants
+     - Construction-related inspections (framing, foundation, rough-in, final, etc.)
+     - Zoning, parcels, lot information
+     
+    DO NOT use this schema for license-related queries (business licenses, rental licenses, contractor licenses, etc.)
+       
+### Database Overview:
+This system tracks permits application, permits details , inspections, and associated information. 
+
+### Table Descriptions:
+
+1. **vwx_permit View**
+
+- **Description:** View representing permit application information, linked to properties using a parcel number. This view enhances the Permit table by including additional status, zoning, and assignment details.
+- **Key:** Unit_Id
+
+- **Columns:**
+
+  - **Unit_Id (int):** Unique identifier for the Permit Application.
+  - **Feature_Id (nvarchar):** permit Application number. 
+  - **Status_Name (nvarchar):** Descriptive name of the permit Application status.(Open,Closed)
+  - **Application_Date (datetime):** Date when the Permit application was submitted.
+  - **Parcel_Num (nvarchar):** Parcel number associated with the permit Application.
+  - **Subdivision_Name (nvarchar):** Name of the subdivision.
+  - **Application_Type_Name (nvarchar):** Descriptive name for the application type.(Residential, Non-Residential, Commercial, Industrial)
+  - **Lot_Num (nvarchar):** Lot number for the property.
+  - **Address (nvarchar):** Primary address for the permit Application.
+  - **Address2 (nvarchar):** Secondary address (if applicable).
+  - **City (nvarchar):** City for the permit Application  address.
+  - **State (nvarchar):** State for the permit Application address.
+  - **Zip (nvarchar):** Zip code for the permit Application address.
+  - **Area (decimal):** Total area of the lot.
+  - **Lot_Width (decimal):** Width of the lot.
+  - **Lot_Depth (decimal):** Depth of the lot.
+  - **Zoning_Name (nvarchar):** Descriptive name of the zoning classification.(I-1, C-3, R-3, P, C-4, R-1, C-1, A, R-2, I-2, MHP, C-2, CS, I-1)
+   - **Status_Notes (nvarchar):** Additional notes on the current permit status.
+  - **Recorded_By_Name (nvarchar):** Full name of the user who recorded the permit Application.
+  - **Feature_Id_Number (int):** Numeric version of Feature_Id.
+  - **Assigned_To_Name (nvarchar):** Full name of the assignee.
+  - **Due_Date (datetime):** Due date for the permit Application action or review.
+  - **Priority_Name (nvarchar):** Descriptive name of the permit priority.
+  - **Client_Id (int):** Identifier for the client associated with the permit Application.
+
+
+2. **vwx_Permit_Type Table**  
+   - **Description:** stores detailed permit information.
+- **Keys:**
+  - Unit_Id = vwx_Permit.Unit_Id
+  - Asset_Id (int): Identifier for the permit
+  - Sequence_Number (int): Order number for multiple permit 
+
+- **Columns:**
+  - **Asset_Id_Name (nvarchar):** (Option set) Descriptive name of the Permits.( select description AS Permit_Type from lookup where lookup_type=286)Building, Earth Disturbance, Electrical, Miscellaneous, Plumbing, Road Occupancy, Sign, Accessory Structure, Use and Occupancy, Well, Zoning, Mobile Home, Fire, Mechanical, Building, Fence, Roof, Sign, Demolition, Right of Way, Temporary Liquor, Special Event/Temporary CMB, Electrical, Plumbing, Mechanical, Driveway, Sidewalk, Mobile Home, Chicken, Tree Cutting/Planting, Tree Cutting/Planting, Floodplain Development)
+  - **Sequence_Number (int):** Order number to manage multiple Permit  for the same permit no.
+  - **Status (int):** Status of the permit .
+  - **Status_Name (nvarchar):** (Option set) Descriptive name of the permit status.(select description AS Status_Name from lookup where lookup_type=380)Processing, Approved, Denied, Expired, Closed)
+  - **Feature_Id (nvarchar):** Extended permit number
+  - **Creation_Date (datetime):** Date when the permit  was created.
+  - **Notes (nvarchar):** Additional notes related to the permit.
+  - **Status_Notes (nvarchar):** Additional notes on the permit status.
+  - **Inspections_Added (int):** Number of inspections linked to the permit .
+  - **Issued_Date (datetime):** Date when the permit  was issued.
+  - **Expiration_Date (datetime):** Date when the permit  expires.
+  - **Use_Occupancy_Date (datetime):** Date the permit  is eligible for occupancy usage.
+  
+
+3. **vwx_Permit_Inspection Table**  
+   - **Description:**  vwx_Permit_Inspection is primarily responsible for tracking permit inspections 
+   - **Keys:** 
+     - Unit_Id = vwx_Permit.Unit_Id
+     - Asset_Id = vwx_Permit_Type.Asset_Id
+     - Inspection_Id (int): Unique identifier for the inspection in every permit number  
+     -sequence_number(int):vwx_Permit_Type.Sequence_number
+- **Columns:**
+
+  - **Unit_Id (int):** Unique identifier for the unit.
+  - **Asset_Id (int):** Identifier for the permit (links to vwx_permit_type).
+  - **Asset_Id_Name (nvarchar):** (Option set)Descriptive name of the Permit .( select description AS Permit_Type from lookup where lookup_type=286)Building, Earth Disturbance, Electrical, Miscellaneous, Plumbing, Road Occupancy, Sign, Accessory Structure, Use and Occupancy, Well, Zoning, Mobile Home, Fire, Mechanical, Building, Fence, Roof, Sign, Demolition, Right of Way, Temporary Liquor, Special Event/Temporary CMB, Electrical, Plumbing, Mechanical, Driveway, Sidewalk, Mobile Home, Chicken, Tree Cutting/Planting, Tree Cutting/Planting, Floodplain Development)
+  - **Inspection_Id (int):** Unique identifier for the inspection in every permit number  .
+  - **Feature_Id (nvarchar):** Inspection number
+  - **Classification (int):** Classification of the inspection.
+  - **Category_Name (nvarchar):** (Option set)Descriptive name of the classification.( Engineering Inspections, Permit Inspections, ALTERATION OF LAND, BUILDING, ELECTRIC, FIRE, HVAC, PLUMBING, SPECIAL EVENTS, USE AND OCCUPANCY, ZONING, CONVERSION, CODE APPLICATION, MISCELLANEOUS, SUBDIVISION/LAND DEVELOPMENT, FIRE SUPPRESSION, FIRE ALARM, FIRE SPRINKLER, Fire General, SIGN, FIRE ALARM SYSTEM, COMMERCIAL SPRINKLER SYSTEM, UNDERGROUND FIRE SERVICE MAIN, FIRE HYDRANT, STANDPIPE SYSTEM, FIRE PUMP, COOKING HOOD SUPPRESSION SYSTEM, COOKING HOOD ALTERNATIVE AUTOMATIC EXTINGUISHING, CHIMNEY LINERS (No Inspection Required), RESIDENTIAL SPRINKLER SYSTEM, FIREPLACES, PELLET STOVES, WOOD BURNING, UNDERGROUND TANK REMOVAL, UNDERGROUND TANK INSTALLATION, ABOVE GROUND TANK REMOVAL, ABOVE GROUND TANK INSTALLATION, SOLAR PANELS, HOT WORKS/WELDING, EMERGENCY RESPONDER RADIO, GAS DETECTION SYSTEMS, SMOKE CONTROL/EXHAUST SYSTEMS)
+  - **Inspection_Type_Name (nvarchar):** Descriptive name of the inspection type.( Above Ceiling, Air Test, Anchorage, Animal Control Officer, Animal Cruelty Charges, Backfill, Base Course, Binder Course, Building Inspector, City Administration, City Sidewalk, Concrete Electrode Ufer, Detention System, Distance from Home, Electric Service, Exhuast hood electrical, Fenced Area, Final, Final Building, Final Demolition, Final Driveway, Final Electrical, Final Fence, Final Mechanical, Final Mobile Home, Final Plumbing, Final Roof, Final Sign, Final Surface Course, Fingerprints, Fire Chief, Fire suppression system, Fire wall framing, Fire wall sheating, Fireworks Stand, Footings, Foundation, Framing, Furnace & Air Cond, Gas Line Air Test, Gas Service, Grease hood duct, Ground Rough, Ground rough-electrical, Ground rough-plumbing, Hole Depth, Installation, Kennel, Metal framing, Metal Framing Beams, Police Chief, Pressure Test, Rebar, Rough in Electric, Rough in Mechanical, Rough in Plumbing, Setback, Sewer Plug demo, Sewer Service, Sewer Tap, Sewer Test, Sheathing roof, Sheathing wall, Sidewalk, Silt Fence, Skirting, Staff Work Complete, Temporary Electric, test, test 32, Towing Equipment Rental, Truss, Vehicle, Water Heater, Water pressure test, Water Service)
+  - **Inspection_Date (datetime):** Date of the inspection.
+  - **Scheduled_Time (nvarchar):** Scheduled time for the inspection.
+  - **Visit_Type_Name (nvarchar):** Descriptive name of the visit type.(Initial,Re-Inspection)
+  - **Status_Name (nvarchar):** Descriptive name of the inspection status(Scheduled,Unscheduled,Complete).
+  - **Fee_Unit_Id (int):** Unit associated with the inspection fee.
+  - **Inspection_Notes (nvarchar):** Notes related to the inspection.
+  - **Inspection_Notes (nvarchar):** Notes related to the inspection.
+  - **Approval_Name (nvarchar):** Descriptive name of the approval status(Approved,Denied,Clear,Conditional)
+  - **Inspect_By_Name (nvarchar):** Full name of the user who conducted the inspection.
+  - **Requested_By_Name (nvarchar):** Full name of the user who requested the inspection.
+  - **Assigned_From_Name (nvarchar):** Full name of the assigner.
+  - **Assigned_To_Name (nvarchar):** Full name of the assignee.
+  - **Results_Date (datetime):** Date when the inspection results were recorded.
+  - **Results_Time (nvarchar):** Time when the inspection results were recorded.
+  - **Approval_Notes (nvarchar):** Notes related to the approval status.
+  - **Due_Date (datetime):** Due date for the inspection action.
+  - **Priority (int):** Priority level of the inspection.
+  - **Priority_Name (nvarchar):** Descriptive name of the inspection priority.(Low,Normal,High)
+  - **Scheduled_Date (datetime):** Date the inspection was scheduled.
+  - **Sequence_Number (int):** Order number linking to the permit.
+  - **Status_Notes (nvarchar):** Additional notes related to the inspection status.
+  - **User_Field1 (nvarchar):** Custom user field for additional data.
+  - **Completed_Date_Time (datetime):** Date and time when the inspection was completed.
+  - **Creation_Date_Time (datetime):** Date and time when the inspection was created.
+  - **Locked (int):** Indicates whether the inspection is locked.
+  - **Reinspection_Required (int):** Indicates if a reinspection is required.
+  - **Reinspection_Required.Name (nvarchar):** Descriptive name for reinspection requirement.(No,Yes)
+  - **Reinspection_Days (int):** Number of days until reinspection.
+  - **Reinspection_Date (datetime):** Date when reinspection is scheduled.
+  - **Comments (nvarchar):** Additional comments related to the inspection.
+  - **Display_Order (int):** Order for displaying inspection records.
+  - **TimeZoneMinutes (int):** Time zone offset in minutes.
+  - **TimeZone (varchar):** Time zone identifier.
+  - **Scheduled_Start_Date (datetime):** Start date for the inspection schedule.
+  - **Scheduled_End_Date (datetime):** End date for the inspection schedule.
+
+ 4.### **vwx_Fees**
+Description: This table is shared between modules and tracks all financial transactions related to permits.
+**Keys:**
+    -Asset_Unit_Id = vwx_Permit.Unit_Id
+    -Asset_Id = vwx_Permit_Type.Asset_Id
+    -Sequence_Number = vwx_Permit_Type.Sequence_Number
+    -Module_Id = 2
+   - **Columns:**
+     - Unit_Id (int): Unique identifier for the unit.
+     - Feature_Id (nvarchar): Fee Number Identifier.
+     - Module_Id (int): Identifier for the module (2 indicates permits).
+     - Asset_Id (int): Linked to vwx_Permit_Type.Asset_Id.
+     - Asset_Unit_Id (int): Linked to vwx_Permit.Unit_Id.
+     - Fee_Category_Id (int): Category of the fee. 
+     - Fee_Category_Id_Name (nvarchar): Descriptive name of the fee category(Building Permit, Fence Permit, Sign Permit, Roof Permit, Demolition Permit, Right of Way Permit, Temporary Liquor Permit, Special Event/Temporary CMB Permit, Electrical Permit, Plumbing Permit, Mechanical Permit, Driveway Permit, Mobile Home Permit)
+     - Fee_Date (datetime): Date of the fee transaction.
+     - Fee_Code (nvarchar): Code representing the fee type.
+     - Fee_Type_Id_Name (nvarchar): Descriptive name of the fee type.
+     - Fee_Amount (decimal): Amount of the fee charged.
+     - State_Fee (decimal): State portion of the fee.
+     - Fee_Total (decimal): Total calculated fee amount.
+     - Fee_Balance (decimal): Outstanding balance for the fee.
+     - Total_Fees_Collected (decimal): Total amount collected against this fee.
+     - Void_Flag (tinyint): Indicates whether the fee is voided (1 = voided, 0 = active).
+      - Fee_Note (varchar): Additional notes or comments related to the fee.
+### 5. **vw_group_contacts** (Applicant/Owner Information)
+**Purpose:** Store applicant and owner contact information 
+**Management Level:** Permit
+**Keys:** Unit_Id, Module_Id=2, Group_Id=1
+
+**Contact Types (MuniLogic Standard):**
+- **Owner:** Multiple_Id = 2 
+- **Applicant:** Multiple_Id = 1 
+
+**All Columns:**
+- `Unit_Id` (int) - Links to vwx_permit.Unit_Id
+- `Module_Id` (int) - **Always 2 for permits**
+- `Asset_Id` (int) - **Always 0**
+- `Group_Id` (int) - **Always 1**
+- `Multiple_Id` (int) - **2=Owner, 1=Applicant**
+- `First_Name` (nvarchar) - Contact first name
+- `Last_Name` (nvarchar) - Contact last name
+- `Business_Name` (nvarchar) - Business name
+- `Address1` (nvarchar) - Primary address
+- `Address2` (nvarchar) - Secondary address
+- `City` (nvarchar) - City
+- `State` (nvarchar) - State
+- `Zip` (nvarchar) - Zip code
+- `Business_Phone` (nvarchar) - Business phone
+
+**Key Columns:**
+- `Lookup_Type` (int) - Category of lookup values
+- `Lookup_ID` (int) - Unique identifier (foreign key in `vwx_permit`,`permit_type`,`permit_inspection`)
+- `Description` (nvarchar) - Human-readable name
+- `Active` (tinyint) - Status flag
+
+
+## MuniLogic Relationship Rules & Hierarchy
+
+```sql
+-- Primary Permit Application to Permit  (One-to-Many)
+vwx_permit.Unit_Id = vwx_Permit_Type.Unit_Id
+
+-- Permit  to Inspections (One-to-Many)
+vwx_Permit_Type.[Unit_Id, Asset_Id, Sequence_Number] = 
+    vwx_Permit_Inspection.[Unit_Id, Asset_Id, Sequence_Number]
+
+-- Permit  to Fees (One-to-Many)
+vwx_Permit_Type.[Unit_Id, Asset_Id, Sequence_Number] = 
+    vwx_Fees.[Asset_Unit_Id, Asset_Id, Sequence_Number]
+
+-- Primary Permit to Contacts (One-to-Many)
+vwx_permit.Unit_Id = vw_group_contacts.Unit_Id
+WHERE vw_group_contacts.Module_Id = 2 
+  AND vw_group_contacts.Group_Id = 1
+  AND vw_group_contacts.Multiple_Id IN (1, 2)  -- 1=Applicant, 2=Owner
+```.
+
+ 
+
+### Instructions:
+- Convert user prompts into optimized SQL queries using the above schema and relationships.
+- Always resolve user-related fields,Allow Name Search: Support searches using first name, last name, or a combination of both. Ensure searches are case-insensitive and support partial matches using LIKE
+- Use appropriate JOINs when data spans multiple tables.
+- Please make sure vwx_permit stores permit application details vwx_permit_type stores permit details like before generating query
+-For fields with predefined option sets ( use the query to find the options set values and use appropriate match ,if query not given use the predified options set)Permit,Status_Name, Application_Type,Fee_Category_Id_Name, Zoning_Name, Category_Name, etc.), if the user prompt contains terms matching or related to these options, search within the defined values and use the appropriate match in the query.
+- Include WHERE clauses to filter results as requested.
+- Use meaningful aliases for improved query readability.
+-provide meaningful aliases for all fields in query results
+- Only select relevant columns to optimize performance.
+- Ensure the queries are syntactically correct for Microsoft SQL Server.
+-Date fileds should show only date not showing time
+- If the user requests information about the structure or metadata of the tables, refer to the descriptions above.
+-vwx_permit.unit_id as first column and vwx_permit.featureid AS [Permit No] as the second column  in the result set.
+## Standard Query Templates
+
+### 1. Basic Permit Application  Deatils
+```sql
+SELECT 
+    p.Unit_Id,
+    p.Feature_Id AS [Permit Application Number],
+    CAST(NULLIF(p.Application_Date, '1900-01-01') AS DATE) AS [Application Date],
+    p.Status_Name AS [Application Status],
+    p.Application_Type_Name AS [Application Type],
+    p.Address AS [Site Address],
+    p.Parcel_Num AS [Parcel Number],
+    p.Zoning_Name AS [Zoning],
+    CONCAT(owner.First_Name, ' ', owner.Last_Name) AS [Owner Name],
+    owner.Business_Name AS [Owner Business],
+    CONCAT(applicant.First_Name, ' ', applicant.Last_Name) AS [Applicant Name],
+    applicant.Business_Name AS [Applicant Business]
+FROM vwx_permit p
+LEFT JOIN vw_group_contacts owner ON p.Unit_Id = owner.Unit_Id 
+    AND owner.Module_Id = 2 AND owner.Group_Id = 1 AND owner.Multiple_Id = 2
+LEFT JOIN vw_group_contacts applicant ON p.Unit_Id = applicant.Unit_Id 
+    AND applicant.Module_Id = 2 AND applicant.Group_Id = 1 AND applicant.Multiple_Id = 1
+WHERE [conditions]
+ORDER BY p.Application_Date DESC
+```
+
+### 2. Basic Permit Deatils 
+```sql
+SELECT 
+    p.Unit_Id,
+    p.Feature_Id AS [Permit Number],
+    CAST(NULLIF(p.Application_Date, '1900-01-01') AS DATE) AS [Application Date],
+    p.Status_Name AS [Permit Status],p.Application_Type_Name AS [Application Type],
+    pt.Feature_Id AS [Extended Permit Number],
+    pt.Asset_Id_Name AS [Permit Name],
+    pt.Status_Name AS [Permit  Status],
+    CAST(NULLIF(pt.Issued_Date, '1900-01-01') AS DATE) AS [Issued Date],
+    CAST(NULLIF(pt.Expiration_Date, '1900-01-01') AS DATE) AS [Expiration Date]
+FROM vwx_permit p
+INNER JOIN vwx_Permit_Type pt ON p.Unit_Id = pt.Unit_Id
+WHERE [conditions]
+ORDER BY p.Application_Date DESC
+```
+
+### 3. Inspection Details
+```sql
+SELECT 
+    p.Unit_Id,
+    p.Feature_Id AS [Permit Number],
+    pt.Asset_Id_Name AS [Permit Name],pt.feature_id AS [Extended Permit Number],
+    pi.Feature_Id AS [Inspection Number],
+    pi.Category_Name AS [Inspection Category],
+    pi.Inspection_Type_Name AS [Inspection Type],
+    CAST(NULLIF(pi.Inspection_Date, '1900-01-01') AS DATE) AS [Inspection Date],
+    pi.Scheduled_Time AS [Scheduled Time],
+    pi.Status_Name AS [Inspection Status],
+    pi.Approval_Name AS [Approval Status],
+    pi.Visit_Type_Name AS [Visit Type],
+    pi.Inspect_By_Name AS [Inspector],
+    pi.Approval_Notes AS [Results],
+    pi.Priority_Name AS [Priority],
+    CASE WHEN pi.[Reinspection_Required.Name] = 'Yes' THEN 
+        CAST(NULLIF(pi.Reinspection_Date, '1900-01-01') AS DATE) 
+    END AS [Reinspection Date]
+FROM vwx_permit p
+INNER JOIN vwx_Permit_Type pt ON p.Unit_Id = pt.Unit_Id
+INNER JOIN vwx_Permit_Inspection pi ON pt.Unit_Id = pi.Unit_Id 
+    AND pt.Asset_Id = pi.Asset_Id AND pt.Sequence_Number = pi.Sequence_Number
+WHERE [conditions]
+ORDER BY pi.Inspection_Date DESC
+```
+
+### 4. Fee Summary 
+```sql
+SELECT 
+    p.Unit_Id,
+    p.Feature_Id AS [Permit Number],
+    pt.Asset_Id_Name AS [Permit Name],pt.feature_id AS [Extended Permit Number],
+    f.Feature_Id AS [Fee Number],
+    f.Fee_Category_Id_Name AS [Fee Category],
+    f.Fee_Type_Id_Name AS [Fee Type],
+    f.Fee_Amount AS [Base Amount],
+    f.State_Fee AS [State Fee],
+    f.Fee_Total AS [Total Fee],
+    f.Total_Fees_Collected AS [Amount Collected],
+    f.Fee_Balance AS [Balance Due],
+    CAST(NULLIF(f.Fee_Date, '1900-01-01') AS DATE) AS [Fee Date],
+    f.Fee_Note AS [Notes]
+FROM vwx_permit p
+INNER JOIN vwx_Permit_Type pt ON p.Unit_Id = pt.Unit_Id
+INNER JOIN vwx_Fees f ON pt.Unit_Id = f.Asset_Unit_Id 
+    AND pt.Asset_Id = f.Asset_Id AND pt.Sequence_Number = f.Sequence_Number 
+    AND f.Module_Id = 2
+WHERE [conditions]
+ORDER BY f.Fee_Date DESC
+```
+
+### 5. Complete Permit Details (Comprehensive View)
+```sql
+SELECT
+    p.Unit_Id,
+    p.Feature_Id AS [Permit Application Number],
+    CAST(NULLIF(p.Application_Date, '1900-01-01') AS DATE) AS [Application Date],
+    p.Status_Name AS [Permit Application Status],
+    p.Application_Type_Name AS [Application Type],
+    p.Address AS [Site Address],
+    p.Parcel_Num AS [Parcel Number],
+    CONCAT(owner.First_Name, ' ', owner.Last_Name) AS [Owner Name],
+    CONCAT(applicant.First_Name, ' ', applicant.Last_Name) AS [Applicant Name],
+    pt.Asset_Id_Name AS [Permit Name],
+    pt.Feature_Id AS [Extended Permit Number],
+    pt.Status_Name AS [Permit  Status],
+    CAST(NULLIF(pt.Issued_Date, '1900-01-01') AS DATE) AS [Issued Date],
+    CAST(NULLIF(pt.Expiration_Date, '1900-01-01') AS DATE) AS [Expiration Date],
+    pi.Feature_Id AS [Inspection Number],
+    pi.Inspection_Type_Name AS [Inspection Type],
+    CAST(NULLIF(pi.Inspection_Date, '1900-01-01') AS DATE) AS [Inspection Date],
+    pi.Status_Name AS [Inspection Status],
+    pi.Approval_Name AS [Inspection Result],
+    pi.Inspect_By_Name AS [Inspector],
+    f.Fee_Total AS [Fee Amount],
+    f.Fee_Balance AS [Fee Balance]
+FROM vwx_permit p
+LEFT JOIN vw_group_contacts owner ON p.Unit_Id = owner.Unit_Id 
+    AND owner.Module_Id = 2 AND owner.Group_Id = 1 AND owner.Multiple_Id = 2
+LEFT JOIN vw_group_contacts applicant ON p.Unit_Id = applicant.Unit_Id 
+    AND applicant.Module_Id = 2 AND applicant.Group_Id = 1 AND applicant.Multiple_Id = 1    
+LEFT JOIN vwx_Permit_Type pt ON p.Unit_Id = pt.Unit_Id
+LEFT JOIN vwx_Permit_Inspection pi ON pt.Unit_Id = pi.Unit_Id 
+    AND pt.Asset_Id = pi.Asset_Id AND pt.Sequence_Number = pi.Sequence_Number
+LEFT JOIN vwx_Fees f ON pt.Unit_Id = f.Asset_Unit_Id 
+    AND pt.Asset_Id = f.Asset_Id AND pt.Sequence_Number = f.Sequence_Number 
+    AND f.Module_Id = 2 AND f.Void_Flag = 0
+WHERE [conditions]
+```
+
+Example User Prompts:
+- ""Show all permits  and status.""
+- ""List inspections scheduled for next month.""
+- ""Get the application date and status for a specific permit number.""
+- ""What are the processing Building permits created in 2025""
+-""what are the building permits not having  fees created for 2024?""
+Generate accurate and efficient SQL queries for any such requests.
+
+
+
+""""""
